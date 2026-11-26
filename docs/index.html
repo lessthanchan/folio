@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio — 폴더째 정리하는 Mac 영상 플레이어</title>
+<meta name="description" content="Rust로 만든 가볍고 빠른 Mac 영상·사진 보관함. mkv, avi, MP3가 든 mp4까지 다 재생하고, 암호로 잠글 수 있습니다.">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#f5f5f7; --fg:#1d1d1f; --sub:#6e6e73; --blue:#0066cc; --card:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1d1d1f; --fg:#f5f5f7; --sub:#a1a1a6; --blue:#2997ff; --card:#2c2c2e; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:72px 24px 48px; text-align:center; }
+  .icon { width:160px; height:160px; }
+  h1 { font-size:56px; letter-spacing:-.02em; margin:16px 0 8px; }
+  .lead { font-size:24px; color:var(--sub); margin:0 0 32px; }
+  .btn { display:inline-block; background:var(--blue); color:#fff; text-decoration:none; padding:14px 28px; border-radius:980px; font-weight:600; }
+  .meta { color:var(--sub); font-size:14px; margin-top:12px; }
+  pre { display:inline-block; background:var(--card); padding:12px 18px; border-radius:12px; font:15px ui-monospace, Menlo, monospace; margin:8px 0 0; user-select:all; max-width:100%; overflow-x:auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap:16px; margin:56px 0; text-align:left; }
+  .card { background:var(--card); border-radius:18px; padding:24px; }
+  .card h2 { font-size:19px; margin:0 0 6px; }
+  .card p { margin:0; color:var(--sub); font-size:15px; }
+  details { color:var(--sub); font-size:15px; max-width:560px; margin:0 auto; text-align:left; }
+  summary { cursor:pointer; text-align:center; }
+  footer { color:var(--sub); font-size:13px; padding:24px; text-align:center; }
+  a { color:var(--blue); }
+  .off { opacity:.55; cursor:default; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon.png" alt="Folio 앱 아이콘">
+  <h1>Folio</h1>
+  <p class="lead">폴더째 정리한 영상과 사진을<br>가볍게 보고, 암호로 잠가 두는 Mac 앱.</p>
+
+  <span class="btn off">Mac App Store · 무료 (Pro ₩990/월)</span>
+  <p class="meta">macOS 13 Ventura 이상 · Apple 실리콘 · 앱스토어 출시 준비 중</p>
+
+  <section class="grid">
+    <div class="card"><h2>Rust로 만든 네이티브 앱</h2><p>Rust로 처음부터 작성한 앱입니다. 스캔과 미리보기, 암호화는 백그라운드에서 돌아 화면이 멈추지 않고, 광고와 추적 도구가 없습니다.</p></div>
+    <div class="card"><h2>재생이 안 되는 파일이 없게</h2><p>mkv, avi, webm, wmv, 그리고 MP3 소리가 든 mp4까지 앱 안에 든 재생 엔진이 알아서 이어 받아 재생합니다. 재생 위치도 기억합니다.</p></div>
+    <div class="card"><h2>폴더가 곧 보관함</h2><p>폴더를 등록하면 영상과 사진이 한 화면에 모입니다. 평점, 분류, 이어보기, 이름·날짜·크기별 정리를 지원합니다.</p></div>
+    <div class="card"><h2>암호로 잠가 두기 (Pro)</h2><p>파일을 암호로 암호화해 Finder에서 숨기고, Folio 안에서만 풀어서 봅니다. 이미 잠근 파일을 푸는 일은 Pro가 아니어도 언제나 무료입니다.</p></div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><h2>무료</h2><p>재생, 보관함, 정리, 이어보기, 잠근 파일 풀기까지 전부 무료입니다.</p></div>
+    <div class="card"><h2>Pro</h2><p>월 ₩990 · 연 ₩9,900 · 평생 ₩29,900. 파일 암호화를 켭니다. 구독은 언제든 App Store에서 해지합니다.</p></div>
+  </section>
+</main>
+<footer><a href="privacy.html">개인정보처리방침</a> · © lessthanchan</footer>
+</body>
+</html>
