@@ -1,12 +1,16 @@
 # Library source for Folio
 
-Folio (Mac App Store build) plays video with one bundled library,
-`Folio.app/Contents/Frameworks/libmpv.2.dylib`. It is built from the unmodified sources below by
+Folio (Mac App Store build) plays video with two bundled libraries in
+`Folio.app/Contents/Frameworks`: `libmpv.2.dylib`, and FreeType as `libfreetype.6.dylib`. They are
+built from the unmodified sources below by
 [`build-libmpv-lgpl.sh`](build-libmpv-lgpl.sh) in this folder; no patches are applied.
 
 mpv, FFmpeg, libplacebo and FriBidi are licensed under the GNU Lesser General Public License,
-version 2.1 or later. You may rebuild the library, with or without your own changes, and use it in
-place of the bundled one.
+version 2.1 or later. You may rebuild the libraries, with or without your own changes, and use
+them in place of the bundled ones.
+
+FreeType is used under the FreeType License and kept as a separate library. AAC audio is decoded by
+macOS (AudioToolbox); FFmpeg's own AAC and VVC decoders are not built.
 
 ## Sources
 
@@ -32,7 +36,7 @@ this repository, in case an original link stops working.
 Needs a Mac with the Xcode command line tools, `python3` and `pkg-config`.
 
 ```sh
-./build-libmpv-lgpl.sh            # prints the output folder; the library is lib/libmpv.2.dylib
+./build-libmpv-lgpl.sh            # prints the output folder; the libraries are in its lib/
 ```
 
 The script downloads the archives above, checks their SHA-256, and builds for the Mac it runs on
@@ -41,9 +45,13 @@ The script downloads the archives above, checks their SHA-256, and builds for th
 ## Use your build in Folio
 
 ```sh
-cp libmpv-build/prefix/lib/libmpv.2.dylib /Applications/Folio.app/Contents/Frameworks/libmpv.2.dylib
+cp libmpv-build/prefix/lib/libmpv.2.dylib libmpv-build/prefix/lib/libfreetype.6.dylib \
+  /Applications/Folio.app/Contents/Frameworks/
 codesign --force --deep --sign - /Applications/Folio.app
 ```
 
 The second command signs the changed app for your own Mac; macOS will not start an app whose
-contents no longer match its signature.
+contents no longer match its signature. A copy signed this way runs outside the App Store sandbox:
+it keeps its own library list, and a Folio Pro purchase may not carry over to it. Do not add
+`--preserve-metadata=entitlements`; macOS refuses to start a self-signed app that carries the App
+Store entitlements.

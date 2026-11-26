@@ -1,6 +1,9 @@
 #!/bin/sh
-# Builds one self-contained LGPL libmpv.2.dylib (ffmpeg, libass, libplacebo, dav1d linked in statically)
-# for the Mac App Store build. No GPL or nonfree parts; depends only on system libraries.
+# Builds an LGPL 2.1+ libmpv.2.dylib (ffmpeg, libass, libplacebo, dav1d linked in statically) for
+# the Mac App Store build, plus libfreetype.6.dylib beside it. No GPL or nonfree parts; they depend
+# only on each other and on system libraries.
+# FreeType stays a separate library: its license (FTL) has a credit clause the LGPL 2.1 does not
+# allow to be added to an LGPL work, so its code must not be inside libmpv.
 # Needs Xcode command line tools, python3 and pkg-config. Builds for the Mac it runs on.
 # Usage: build-libmpv-lgpl.sh [work-dir]   -> prints the prefix holding lib/libmpv.2.dylib
 set -eu
@@ -39,17 +42,19 @@ fetch libplacebo/3rdparty/Vulkan-Headers https://github.com/KhronosGroup/Vulkan-
 fetch libplacebo/3rdparty/fast_float https://github.com/fastfloat/fast_float/archive/refs/tags/v8.0.2.tar.gz e14a33089712b681d74d94e2a11362643bd7d769ae8f7e7caefe955f57f7eacd
 fetch mpv https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd
 
-mes() { # name, then meson options
+mes() { # name, then meson options. .done holds the options, so changing them rebuilds.
   n=$1; shift
-  [ -f "$BLD/$n/.done" ] && return 0
+  [ "$(cat "$BLD/$n/.done" 2>/dev/null)" = "$*" ] && return 0
   rm -rf "$BLD/$n"
   meson setup "$BLD/$n" "$SRC/$n" --prefix "$OUT" --libdir lib --buildtype release \
-    --default-library static -Dauto_features=disabled "$@"
+    -Ddefault_library=static -Dauto_features=disabled "$@"
   meson install -C "$BLD/$n"
-  touch "$BLD/$n/.done"
+  echo "$*" > "$BLD/$n/.done"
 }
 
-mes freetype -Dzlib=system
+mes freetype -Dzlib=system -Ddefault_library=shared
+rm -f "$OUT/lib/libfreetype.a" # a static copy would end up inside libmpv
+install_name_tool -id @rpath/libfreetype.6.dylib "$OUT/lib/libfreetype.6.dylib"
 mes fribidi -Ddocs=false -Dbin=false -Dtests=false
 mes harfbuzz -Dfreetype=enabled -Dtests=disabled -Dutilities=disabled \
   -Dgpu=disabled -Dsubset=disabled -Draster=disabled -Dvector=disabled
@@ -58,12 +63,12 @@ mes dav1d -Denable_tools=false -Denable_tests=false -Denable_examples=false
 mes libplacebo -Ddemos=false
 
 # VVC is left out: a patent-encumbered decoder for a format hardly any file uses.
+# AAC is decoded by macOS (the aac_at decoder, AudioToolbox) instead of FFmpeg's own decoders.
 FF="--disable-gpl --disable-nonfree --enable-static --disable-shared --enable-pic
   --disable-programs --disable-doc --disable-avdevice --disable-encoders --disable-muxers
-  --disable-network --disable-autodetect --disable-debug --disable-decoder=vvc
+  --disable-network --disable-autodetect --disable-debug --disable-decoder=vvc,aac,aac_fixed,aac_latm
   --enable-zlib --enable-bzlib --enable-iconv --enable-videotoolbox --enable-audiotoolbox
   --enable-libdav1d"
-# .done holds the options it was built with, so changing them rebuilds.
 if [ "$(cat "$BLD/ffmpeg/.done" 2>/dev/null)" != "$FF" ]; then
   rm -rf "$BLD/ffmpeg"; mkdir -p "$BLD/ffmpeg"
   # shellcheck disable=SC2086 # FF is a list of options
@@ -97,8 +102,15 @@ done
 # Self-check: LGPL configuration, and no dependency outside the system.
 grep -q 'CONFIG_GPL 0' "$BLD/ffmpeg/config.h"
 grep -q 'CONFIG_NONFREE 0' "$BLD/ffmpeg/config.h"
-grep -q 'CONFIG_VVC_DECODER 0' "$BLD/ffmpeg/config_components.h"
-if otool -L "$OUT/lib/libmpv.2.dylib" | tail -n +2 | grep -Ev '^\s*(/usr/lib/|/System/Library/|@rpath/libmpv)'; then
-  echo "libmpv links outside the system (above)" >&2; exit 1
+for d in VVC AAC AAC_FIXED AAC_LATM; do
+  grep -q "CONFIG_${d}_DECODER 0" "$BLD/ffmpeg/config_components.h"
+done
+grep -q 'CONFIG_AAC_AT_DECODER 1' "$BLD/ffmpeg/config_components.h"
+if nm -gU "$OUT/lib/libmpv.2.dylib" | grep -q ' _FT_Init_FreeType$'; then
+  echo "FreeType code is inside libmpv" >&2; exit 1
+fi
+if otool -L "$OUT/lib/libmpv.2.dylib" "$OUT/lib/libfreetype.6.dylib" | grep -v ':$' |
+  grep -Ev '^\s*(/usr/lib/|/System/Library/|@rpath/libmpv|@rpath/libfreetype)'; then
+  echo "links outside the system (above)" >&2; exit 1
 fi
 echo "$OUT"
